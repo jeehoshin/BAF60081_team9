@@ -8,14 +8,17 @@ import Ops from "./screens/Ops";
 import { capturePriorityToken, getDeepHealth, type Freshness } from "./api";
 import { DetailPanel } from "./components";
 import { MeetupContext, loadMeetups, type MeetupIndex } from "./meetups";
+import { PickScreen, PickTray } from "./picks";
 
-const TABS: [string, string][] = [
-  ["search", "행사 찾기"],
-  ["ask", "동행 플래너"],
-  ["draft", "모임 초안"],
+// [주소, 탭 이름, 탭 아래 회색 설명]. 이름은 서비스 이름 「같이 갈래?」 말투에 맞춘다.
+// 주소(#search·#ask·#draft)는 시연 링크·공유 링크가 깨지지 않게 그대로 둔다.
+const TABS: [string, string, string][] = [
+  ["search", "찾아볼래?", "조건·취향으로 행사 찾기"],
+  ["ask", "물어볼래?", "AI가 근거와 함께 답해요"],
+  ["draft", "모여볼래?", "AI 초안으로 모임 열기"],
 ];
 // 발표자 보기를 켜면 나오는 탭. 주소(#ops)로는 언제든 열 수 있다.
-const PRESENTER_TABS: [string, string][] = [["ops", "운영 지표"]];
+const PRESENTER_TABS: [string, string, string][] = [["ops", "운영 지표", "사용량·속도·자료 신선도"]];
 
 // 이 시각 표시는 '오늘 자료인가?'를 이용자가 스스로 판단하게 돕는다 (자료 신뢰성).
 function freshnessText(f: Freshness) {
@@ -40,10 +43,13 @@ const DEMO_OPTS: [DemoMode, string][] = [
 ];
 
 // 공유 페이지(Artifact)는 '#이름' 모양의 주소만 넘겨 주므로 '#draft-172'처럼 쓴다. 예전 모양 '#/draft?id=172'도 읽는다
-function readHash() {
+// 친구에게 보낸 후보 링크는 '#pick-12-34-56' (행사 번호만 담는다)
+function readHash(): { tab: string; id: number | null; ids?: number[] } {
   const h = location.hash.replace(/^#\/?/, "");
   const m = h.match(/^draft(?:-(\d+)|\?id=(\d+))?$/);
   if (m) return { tab: "draft", id: m[1] || m[2] ? Number(m[1] ?? m[2]) : null };
+  const p = h.match(/^pick-(\d+(?:-\d+){0,4})$/);
+  if (p) return { tab: "pick", id: null, ids: p[1].split("-").map(Number) };
   const tab = h.split("?")[0];
   return { tab: [...TABS, ...PRESENTER_TABS].some(([k]) => k === tab) ? tab : "search", id: null };
 }
@@ -110,9 +116,10 @@ export default function App() {
             <small>근거로 답하는 AI</small>
           </a>
           <nav className="tabs" aria-label="AI 주요 기능 화면">
-            {[...TABS, ...(presenter || route.tab === "ops" ? PRESENTER_TABS : [])].map(([k, label]) => (
-              <a key={k} href={`#${k}`} className={route.tab === k ? "on" : ""}>
-                {label}
+            {[...TABS, ...(presenter || route.tab === "ops" ? PRESENTER_TABS : [])].map(([k, label, sub]) => (
+              <a key={k} href={`#${k}`} className={route.tab === k ? "on" : ""} aria-current={route.tab === k ? "page" : undefined}>
+                <span className="tab-name">{label}</span>
+                <small className="tab-sub">{sub}</small>
               </a>
             ))}
           </nav>
@@ -148,6 +155,8 @@ export default function App() {
             <div className="spinner" />
             <p>공공 데이터 불러오는 중… 서버가 잠들어 있으면 최대 15초 걸려요.</p>
           </div>
+        ) : route.tab === "pick" ? (
+          <PickScreen items={data.items} ids={route.ids ?? []} onDraft={toDraft} onOpen={open} />
         ) : route.tab === "ask" ? (
           <Ask items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
         ) : (
@@ -172,8 +181,9 @@ export default function App() {
       </footer>
 
       <div className={`demo ${panelOpen ? "open" : ""} ${demo !== "normal" ? "active" : ""}`}>
-        <button className="demo-toggle" onClick={() => setPanelOpen((v) => !v)} aria-expanded={panelOpen}>
-          🎬 시연 상태{demo !== "normal" ? ` · ${DEMO_OPTS.find(([k]) => k === demo)?.[1]}` : ""}
+        <button className="demo-toggle" onClick={() => setPanelOpen((v) => !v)} aria-expanded={panelOpen} aria-label="시연 상태" title="시연 상태 (발표용)">
+          <span aria-hidden="true">🎬</span>
+          <span className="demo-label">시연 상태{demo !== "normal" ? ` · ${DEMO_OPTS.find(([k]) => k === demo)?.[1]}` : ""}</span>
         </button>
         {panelOpen && (
           <div className="demo-body">
@@ -189,6 +199,7 @@ export default function App() {
           </div>
         )}
       </div>
+      {data && route.tab !== "ops" && route.tab !== "pick" && <PickTray items={data.items} onDraft={toDraft} onOpen={open} />}
       {detail && <DetailPanel a={detail} onClose={() => setDetail(null)} onDraft={toDraft} />}
     </div>
     </MeetupContext.Provider>
