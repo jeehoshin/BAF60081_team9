@@ -32,6 +32,15 @@ const PREF_RULES: [Pref, RegExp][] = [
 // 알아들었지만 근거를 찾을 데이터가 아예 없는 말. 숨기지 않고 화면에 알린다.
 const UNSUPPORTED = /(혼자|조용한|반려견|강아지|부모님|친구랑|친구와|주차)/g;
 
+// 의미 순위에 쓸 취향어: 걸러내는 조건으로 바꾸지 못한 말 + 선호(데이트·실내 등).
+// 주차·반려견처럼 근거 데이터가 아예 없는 말은 의미가 비슷해도 사실을 보장할 수 없으니 빼고 '미반영'으로 둔다.
+const NO_DATA = /(혼자|조용한|반려견|강아지|부모님|친구랑|친구와|주차)/;
+export function meaningTerms(p: Parsed): string[] {
+  const labels: Record<Pref, string> = { family: "아이랑", indoor: "실내", outdoor: "야외", date: "데이트", handson: "체험" };
+  const words = [...p.ignored.filter((w) => !NO_DATA.test(w)), ...(p.conditions.prefs ?? []).map((k) => labels[k])];
+  return Array.from(new Set(words.map((w) => w.trim()).filter(Boolean))).slice(0, 5);
+}
+
 export function parseQuery(text: string): Parsed {
   const t = text.trim();
   const c: Conditions = {};
