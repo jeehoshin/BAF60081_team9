@@ -98,7 +98,13 @@ export function rankByPrefs(items: Activity[], prefs: Pref[] = []): Activity[] {
 
 // 의미 점수(0~1 유사도)를 후보 안에서 0~3점으로 펴서 선호 근거 점수에 더한다.
 // 낱말 근거(+2)와 비슷한 무게라 기존 근거를 덮어쓰지 않고, 점수가 같으면 원래 순서(진행 중·곧 시작 순)를 지킨다.
-export function rankWithMeaning(items: Activity[], prefs: Pref[] = [], meaning?: Map<number, number>): Activity[] {
+export function rankWithMeaning(items: Activity[], prefs: Pref[] = [], meaning?: Map<number, number>, titleHits?: Set<number>): Activity[] {
+  // 제목이 검색어와 그대로 맞는 행사는 어떤 점수보다 먼저 (이름으로 찾는 사람이 바로 보이게)
+  if (titleHits && titleHits.size) {
+    const pinned = items.filter((a) => titleHits.has(a.activity_id));
+    const rest = items.filter((a) => !titleHits.has(a.activity_id));
+    return [...rankWithMeaning(pinned, prefs, meaning), ...rankWithMeaning(rest, prefs, meaning)];
+  }
   if (!meaning || meaning.size === 0) return rankByPrefs(items, prefs);
   const vals = items.map((a) => meaning.get(a.activity_id)).filter((v): v is number => v !== undefined);
   const lo = Math.min(...vals);

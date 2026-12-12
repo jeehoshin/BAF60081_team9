@@ -1,9 +1,9 @@
 """키워드형 검색 평가: 지금(v3 조건 추출 + 기본 순서)과 개선(v4 + 취향어 의미 순위)을 같은 스냅샷으로 비교한다.
 
 골든셋 30문항은 모두 문장형이라, 실사용자처럼 "크리스마스 데이트" 식으로 키워드만 넣는 검색을 잴 수 없었다.
-- 문항: eval/keyword.jsonl (29개). rule = 제목·설명 규칙으로 정답, manual = 사람이 고른 정답(review_ids는 확인 전이라 채점 제외)
+- 문항: eval/keyword.jsonl (31개). rule = 제목·설명 규칙으로 정답, manual = 사람이 고른 정답(review_ids는 확인 전이라 채점 제외)
 - 기본 실행은 AI 답변 호출 없이 문항 파일의 '가정한 조건 추출'을 쓰고, 임베딩만 부른다 (스냅샷 색인은 eval/index 캐시 재사용).
-- --llm 을 붙이면 조건 추출을 v3·v4로 실제 호출한다 (문항당 2건, 29문항이면 약 58건). 발표 당일에는 돌리지 않는다.
+- --llm 을 붙이면 조건 추출을 v3·v4로 실제 호출한다 (문항당 2건, 31문항이면 약 62건). 발표 당일에는 돌리지 않는다.
 - 화면의 낱말 선호 점수(prefs.ts)는 빼고, 백엔드 의미 순위만 잰다.
 
 예) python scripts/eval_keyword.py --fake      # 키 없이 흐름만 확인
@@ -24,6 +24,7 @@ from eval_rag import BASE_DATE, ROOT, CachedEmbedder, corpus_session, prepare_in
 
 # web/src/ai.ts 의 NO_DATA 와 같아야 한다: 시설 유무처럼 설명이 비슷해도 보장할 수 없는 말은 의미 순위에서 뺀다
 NO_DATA = re.compile(r"(반려견|강아지|주차)")
+CONDITION_KEYS = ("city", "region", "activity_type", "date_preset", "date_from", "date_to", "max_cost", "free_only", "age_months", "max_runtime")
 
 
 def meaning_terms(conditions):
@@ -137,6 +138,9 @@ def main(argv=None):
                     ids = allowed_ids(db, cond, False, BASE_DATE)
                     fallback = default_order([by_id[i] for i in ids])
                     terms = meaning_terms(parsed) if arm == "after" else []
+                    # 화면과 같게: 조건도 취향어도 없으면(행사 이름·처음 보는 말) 입력 전체를 의미 검색어로
+                    if arm == "after" and not terms and not parsed.get("unsupported_preferences") and not any(parsed.get(k) for k in CONDITION_KEYS):
+                        terms = [item["query"][:30]]
                     order, top_sim = ranked(store, embedder, args.config, terms, ids, fallback)
                     m = metrics(order, relevant, trap)
                     m.update(lost_by_filter=len(relevant - set(ids)) if relevant else None, terms=terms, top_sim=top_sim,

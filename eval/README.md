@@ -33,9 +33,9 @@ backend/.venv/bin/python scripts/eval_rag.py --fake threshold --config A
 
 ## 키워드형 검색 평가 (keyword.jsonl)
 
-골든셋은 모두 문장형이라, 실사용 테스트에서 나온 "크리스마스 데이트" 같은 키워드 검색을 잴 수 없었다. 그래서 키워드 29개를 따로 둔다 (기준일·스냅샷은 골든셋과 같음).
+골든셋은 모두 문장형이라, 실사용 테스트에서 나온 "크리스마스 데이트" 같은 키워드 검색을 잴 수 없었다. 그래서 키워드 31개를 따로 둔다 (기준일·스냅샷은 골든셋과 같음).
 
-- 축: 관계·기념일(영선 제안) · 제철코어 · 웰니스 · 분위기 · 연극 붐 · 기술·미디어 · 장르 · 공예·체험 · 취향 · 함정·대조군
+- 축: 관계·기념일(영선 제안) · 제철코어 · 웰니스 · 분위기 · 연극 붐 · 기술·미디어 · 장르 · 공예·체험 · 취향 · 행사 이름(실사용 테스트에서 "달빛 옥상 리와인드", "산타"로 검색했는데 아무것도 안 나옴) · 함정·대조군
 - kind `rule`: 제목·설명 규칙(`rule`, `type`)으로 정답을 정한다. kind `manual`: 사람이 고른 `expected_ids`로 채점하고, `review_ids`는 확인 전이라 채점에서 뺀다 (1차 판단 Claude, 확인 영선).
 - 함정: `1주년`은 "창단 N주년" 행사가 상위 10개에 몇 개 오는지(`trap_rule`), `벚꽃`은 정답이 없는 문항, `서울 공연`·`크리스마스에 대전 전시`·`주차 편한 곳`은 대조군이다.
 - 비교: 전 = 조건 추출 v3 + 기본 순서(/activities와 같은 정렬), 후 = v4 + 취향어 의미 순위(/ai/rank와 같은 계산). 화면의 낱말 선호 점수는 빼고 잰다.
@@ -44,7 +44,7 @@ backend/.venv/bin/python scripts/eval_rag.py --fake threshold --config A
 ```bash
 backend/.venv/bin/python scripts/eval_keyword.py --fake   # 키 없이 흐름만 확인 (숫자는 의미 없음)
 backend/.venv/bin/python scripts/eval_keyword.py          # 실제 임베딩 + 문항 파일의 '가정한' 조건 추출
-backend/.venv/bin/python scripts/eval_keyword.py --llm    # 조건 추출 v3·v4까지 실제 호출 (약 58건)
+backend/.venv/bin/python scripts/eval_keyword.py --llm    # 조건 추출 v3·v4까지 실제 호출 (약 62건)
 ```
 
-결과는 `eval/results/<날짜시각>_keyword_<fake|assumed|llm>.jsonl`·`.json`에 남는다. 스냅샷 임베딩은 `eval/index` 캐시를 다시 쓰므로 키워드 임베딩 29건 정도만 새로 부른다.
+결과는 `eval/results/<날짜시각>_keyword_<fake|assumed|llm>.jsonl`·`.json`에 남는다. 스냅샷 임베딩은 `eval/index` 캐시를 다시 쓰므로 키워드 임베딩 31건 정도만 새로 부른다.

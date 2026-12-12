@@ -91,14 +91,15 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     }
     setParsed(p);
     setCond(p.conditions);
-    setTerms(demo === "normal" ? meaningTerms(p) : []);
+    const meaningWords = searchTerms(p, query);
+    setTerms(demo === "normal" ? meaningWords : []);
     setEdited(false);
     setForceEmpty(forced);
     setStep(1);
     if (demo === "slow") await wait(delay);
     if (id !== run.current) return;
     // 조건이 없어도 취향어("크리스마스 데이트")가 있으면 의미 순서로 바로 보여 준다. 시연용 '확신 낮음'은 그대로 확인 화면
-    if (p.confidence < 0.6 && (demo === "unsure" || meaningTerms(p).length === 0)) {
+    if (p.confidence < 0.6 && (demo === "unsure" || meaningWords.length === 0)) {
       setPhase("confirm");
       return;
     }
@@ -158,7 +159,12 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   const base = useMemo(() => (phase === "done" && !forceEmpty ? applyConditions(items, cond) : []), [phase, forceEmpty, items, cond]);
   const meaningKey = terms.length && base.length ? `${terms.join("|")}#${base.map((a) => a.activity_id).join(",")}` : "";
   const scores = meaning && meaning.key === meaningKey ? meaning : null;
-  const results = rankWithMeaning(base, cond.prefs, scores?.scores);
+  // 행사 이름을 그대로 친 경우("달빛 옥상 리와인드", "산타")는 AI 없이 제목이 맞는 행사를 맨 위에 둔다
+  const titleHits = useMemo(() => {
+    const key = norm(q);
+    return phase === "done" && key.length >= 2 ? new Set(base.filter((a) => norm(a.title).includes(key)).map((a) => a.activity_id)) : new Set<number>();
+  }, [phase, q, base]);
+  const results = rankWithMeaning(base, cond.prefs, scores?.scores, titleHits);
   // 의미가 특히 가까운 상위 3분의 1에만 '의미가 가까운 부분'을 보여 준다 (모든 카드에 붙으면 소음)
   const meaningLine = (a: Activity) => {
     if (!scores) return undefined;
@@ -381,6 +387,17 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
       <Proto>Gemini 3.5 Flash-Lite가 문장에서 조건을 찾아요. 연결에 실패하면 예비 AI인 Groq를 쓰고, 둘 다 실패하면 규칙 검색으로 찾아요. 행사 목록은 공공 API에서 모은 자료예요.</Proto>
     </section>
   );
+}
+
+const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+
+// 의미 순서에 쓸 말. AI가 아무것도 못 알아들었으면(행사 이름·처음 보는 말) 입력 전체를 의미 검색어로 쓴다.
+// "주차 편한 곳"처럼 알아들었지만 근거가 없어 뺀 말이 있으면 그대로 '미반영'으로 둔다
+function searchTerms(p: Parsed, query: string): string[] {
+  const words = meaningTerms(p);
+  if (words.length || p.ignored.length || countRecognized(p.conditions) > 0) return words;
+  const whole = query.trim().slice(0, 30);
+  return whole ? [whole] : [];
 }
 
 // 🔎 의미 순서: 조건으로 바꾸지 못한 취향어를 걸러내지 않고 순서에만 쓴다. ✕로 빼면 기본 순서로 돌아간다
