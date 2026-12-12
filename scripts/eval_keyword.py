@@ -1,7 +1,10 @@
 """키워드형 검색 평가: 지금(v3 조건 추출 + 기본 순서)과 개선(v4 + 취향어 의미 순위)을 같은 스냅샷으로 비교한다.
 
 골든셋 30문항은 모두 문장형이라, 실사용자처럼 "크리스마스 데이트" 식으로 키워드만 넣는 검색을 잴 수 없었다.
-- 문항: eval/keyword.jsonl (31개). rule = 제목·설명 규칙으로 정답, manual = 사람이 고른 정답(review_ids는 확인 전이라 채점 제외)
+- 문항: eval/keyword.jsonl (31개). rule = 제목·설명 규칙으로 정답, manual = 사람이 고른 정답.
+  manual은 확실(expected_ids)과 애매(partial_ids)를 나눠, 엄격 점수(p@10)와 너그러운 점수(p@10 너그럽게)를 함께 낸다.
+- 스냅샷: 12/06 코퍼스에는 이미지에서 읽은 소개 글(12/07~)이 없어 의미 순위가 낮게 나온다. 운영 DB에서 새로 받은
+  스냅샷을 --corpus로 넘기는 것을 권한다 (정답 번호는 같은 activity_id라 그대로 쓸 수 있다).
 - 기본 실행은 AI 답변 호출 없이 문항 파일의 '가정한 조건 추출'을 쓰고, 임베딩만 부른다 (스냅샷 색인은 eval/index 캐시 재사용).
 - --llm 을 붙이면 조건 추출을 v3·v4로 실제 호출한다 (문항당 2건, 31문항이면 약 62건). 발표 당일에는 돌리지 않는다.
 - 화면의 낱말 선호 점수(prefs.ts)는 빼고, 백엔드 의미 순위만 잰다.
@@ -69,12 +72,14 @@ def ranked(store, embedder, config, terms, ids, fallback):
     return order, (max(best.values()) if best else None)
 
 
-def metrics(order, relevant, trap):
+def metrics(order, relevant, trap, partial=frozenset()):
     top = order[:10]
     first = next((n for n, i in enumerate(top, 1) if i in relevant), None)
+    lenient = relevant | partial
     return dict(
         candidates=len(order),
         p_at_10=round(sum(i in relevant for i in top) / len(top), 3) if top and relevant else None,
+        p_at_10_lenient=round(sum(i in lenient for i in top) / len(top), 3) if top and lenient and partial else None,
         hit_at_3=int(first is not None and first <= 3) if relevant else None,
         first_rank=first,
         trap_in_top10=sum(i in trap for i in top) if trap else None,
@@ -124,8 +129,9 @@ def main(argv=None):
             live = set(allowed_ids(db, ParseLLMOut(city=None, region=None, activity_type=None, date_preset=None), False, BASE_DATE))
             for item in items:
                 relevant = relevant_ids(item, everything) & live
+                partial = set(item.get("partial_ids", [])) & live
                 trap = {a.activity_id for a in everything if item.get("trap_rule") and re.search(item["trap_rule"], a.title)} & live
-                trap -= relevant
+                trap = (trap | (set(item.get("trap_ids", [])) & live)) - relevant - partial
                 row = dict(id=item["id"], query=item["query"], axis=item["axis"], kind=item["kind"], relevant=len(relevant))
                 for arm, version in (("before", "v3"), ("after", "v4")):
                     if args.llm:
@@ -142,7 +148,7 @@ def main(argv=None):
                     if arm == "after" and not terms and not parsed.get("unsupported_preferences") and not any(parsed.get(k) for k in CONDITION_KEYS):
                         terms = [item["query"][:30]]
                     order, top_sim = ranked(store, embedder, args.config, terms, ids, fallback)
-                    m = metrics(order, relevant, trap)
+                    m = metrics(order, relevant, trap, partial)
                     m.update(lost_by_filter=len(relevant - set(ids)) if relevant else None, terms=terms, top_sim=top_sim,
                              date=[parsed.get("date_from"), parsed.get("date_to")], parse=source,
                              top3=[by_id[i].title[:30] for i in order[:3]])
@@ -165,8 +171,8 @@ def main(argv=None):
 
     def fmt(v):
         return "-" if v is None else v
-    print(table(["문항", "키워드", "정답", "전 p@10", "후 p@10", "전 hit@3", "후 hit@3", "빠짐 전→후", "함정 전→후", "확인"],
-                [[r["id"], r["query"], r["relevant"], fmt(r["before"]["p_at_10"]), fmt(r["after"]["p_at_10"]),
+    print(table(["문항", "키워드", "정답", "전 p@10", "후 p@10", "후 너그럽게", "전 hit@3", "후 hit@3", "빠짐 전→후", "함정 전→후", "확인"],
+                [[r["id"], r["query"], r["relevant"], fmt(r["before"]["p_at_10"]), fmt(r["after"]["p_at_10"]), fmt(r["after"]["p_at_10_lenient"]),
                   fmt(r["before"]["hit_at_3"]), fmt(r["after"]["hit_at_3"]),
                   f"{fmt(r['before']['lost_by_filter'])}→{fmt(r['after']['lost_by_filter'])}",
                   f"{fmt(r['before']['trap_in_top10'])}→{fmt(r['after']['trap_in_top10'])}",
