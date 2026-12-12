@@ -18,7 +18,7 @@ import json
 import re
 import sys
 from contextlib import ExitStack
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -48,9 +48,9 @@ def relevant_ids(item, activities):
     return {a.activity_id for a in activities if rx.search(text_of(a)) and (not item.get("type") or a.activity_type == item["type"])}
 
 
-def default_order(activities):
+def default_order(activities, today):
     """/activities 정렬과 같게: 진행 중이면 오늘로 보고 시작 순 → 끝나는 날 순 → 번호 순"""
-    base = datetime.combine(BASE_DATE, datetime.min.time())
+    base = datetime.combine(today, datetime.min.time())
     far = datetime.max
     def key(a):
         start = a.starts_at.replace(tzinfo=None) if a.starts_at else far
@@ -93,6 +93,8 @@ def main(argv=None):
     ap.add_argument("--index-dir", type=Path, default=ROOT / "eval/index")
     ap.add_argument("--results-dir", type=Path, default=ROOT / "eval/results")
     ap.add_argument("--config", default="C")
+    ap.add_argument("--base-date", type=date.fromisoformat, default=BASE_DATE,
+                    help="진행 중 여부를 가를 기준일. 새 스냅샷을 쓰면 그 스냅샷을 받은 날로 맞춘다 (예: 2026-12-12)")
     ap.add_argument("--fake", action="store_true", help="가짜 임베딩으로 흐름만 확인 (키·인터넷 필요 없음)")
     ap.add_argument("--llm", action="store_true", help="조건 추출 v3·v4를 실제로 호출")
     ap.add_argument("--embed-sleep", type=float, default=3.0)
@@ -126,7 +128,7 @@ def main(argv=None):
             store, _ = prepare_index(db, args.config, embedder, index_dir, identity)
             everything = db.query(Activity).all()
             by_id = {a.activity_id: a for a in everything}
-            live = set(allowed_ids(db, ParseLLMOut(city=None, region=None, activity_type=None, date_preset=None), False, BASE_DATE))
+            live = set(allowed_ids(db, ParseLLMOut(city=None, region=None, activity_type=None, date_preset=None), False, args.base_date))
             for item in items:
                 relevant = relevant_ids(item, everything) & live
                 partial = set(item.get("partial_ids", [])) & live
@@ -135,14 +137,14 @@ def main(argv=None):
                 row = dict(id=item["id"], query=item["query"], axis=item["axis"], kind=item["kind"], relevant=len(relevant))
                 for arm, version in (("before", "v3"), ("after", "v4")):
                     if args.llm:
-                        parsed = parse_text(item["query"], version, today=BASE_DATE).conditions.model_dump()
+                        parsed = parse_text(item["query"], version, today=args.base_date).conditions.model_dump()
                         source = "실측"
                     else:
                         parsed = item[f"assumed_{version}"]
                         source = "가정"
                     cond = ParseLLMOut(**parsed)
-                    ids = allowed_ids(db, cond, False, BASE_DATE)
-                    fallback = default_order([by_id[i] for i in ids])
+                    ids = allowed_ids(db, cond, False, args.base_date)
+                    fallback = default_order([by_id[i] for i in ids], args.base_date)
                     terms = meaning_terms(parsed) if arm == "after" else []
                     # 화면과 같게: 조건도 취향어도 없으면(행사 이름·처음 보는 말) 입력 전체를 의미 검색어로
                     if arm == "after" and not terms and not parsed.get("unsupported_preferences") and not any(parsed.get(k) for k in CONDITION_KEYS):
