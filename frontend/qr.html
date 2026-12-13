@@ -16,32 +16,79 @@
       <div>
         <div class="badge">현장 합류</div>
         <h1>같이 갈래?</h1>
-        <p>스캔하면 닉네임 합류 화면으로 가요. 카이스트 친구들, 지금 바로 들어와!</p>
+        <p id="qrLead">스캔하면 닉네임 합류 화면으로 가요. 카이스트 친구들, 지금 바로 들어와!</p>
       </div>
       <img class="buddy-sm" data-mascot src="mascot.svg" alt="">
     </header>
 
     <section class="panel qr-panel">
       <img data-mascot src="mascot.svg" alt="" style="width:96px;margin-bottom:4px">
+      <h2 id="roomName" hidden></h2>
+      <p class="hint" id="roomInfo" hidden></p>
       <div id="qrcode"></div>
       <p class="hint" id="qrUrl"></p>
       <div class="actions">
-        <a href="register.html"><button type="button" class="bun">합류 화면 열기</button></a>
+        <a id="qrOpen" href="register.html"><button type="button" class="bun">합류 화면 열기</button></a>
         <a href="live.html"><button type="button" class="secondary">라이브 보드</button></a>
       </div>
+      <p class="status" id="roomStatus"></p>
+      <details id="roomSetting" style="margin-top:12px">
+        <summary>발표자용: QR이 열 모임방 바꾸기</summary>
+        <form id="roomForm" class="actions" style="margin-top:8px">
+          <input name="room" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="모임방 번호 (주소 #room- 뒤 숫자)" aria-label="모임방 번호">
+          <button type="submit">이 방으로</button>
+        </form>
+        <p class="hint">비워 두고 누르면 예전 닉네임 합류 화면 QR로 돌아가요.</p>
+      </details>
     </section>
   </div>
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
-    const url = new URL("register.html", location.href).href;
-    document.getElementById("qrUrl").textContent = url;
-    new QRCode(document.getElementById("qrcode"), {
-      text: url,
-      width: 220,
-      height: 220,
-      correctLevel: QRCode.CorrectLevel.M,
-    });
+    // qr.html?room=번호 로 열면 새 화면(web/)의 그 모임방으로 바로 가는 QR을 보여 준다.
+    // 번호가 없으면 예전처럼 닉네임 합류 화면(register.html)으로 간다.
+    const { api, setStatus } = window.Gachi;
+    const $ = (id) => document.getElementById(id);
+    const raw = new URLSearchParams(location.search).get("room") || "";
+    const room = /^[1-9]\d{0,8}$/.test(raw) ? Number(raw) : null;
+    const url = room
+      ? `${window.APP_CONFIG?.WEB_APP_URL || "https://baf-60086-team1.vercel.app"}/#room-${room}`
+      : new URL("register.html", location.href).href;
+
+    $("qrUrl").textContent = url;
+    $("qrOpen").href = url;
+    new QRCode($("qrcode"), { text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
+
+    $("roomForm").elements.room.value = room || "";
+    $("roomForm").onsubmit = (e) => {
+      e.preventDefault();
+      const next = e.target.elements.room.value.trim();
+      location.href = next ? `qr.html?room=${encodeURIComponent(next)}` : "qr.html";
+    };
+
+    if (raw && !room) setStatus($("roomStatus"), "모임방 번호는 숫자로 적어 주세요. 지금 QR은 닉네임 합류 화면으로 가요.", false);
+    if (room) {
+      $("qrLead").textContent = "스캔하고 닉네임만 적으면 바로 모임방이에요. 지금 들어와서 인사해 주세요!";
+      $("qrOpen").querySelector("button").textContent = "모임방 열기";
+      checkRoom();
+    }
+
+    // 잘못된 방·끝난 방·꽉 찬 방의 QR을 띄우지 않게 미리 알려 준다 (QR은 서버가 느려도 먼저 보인다)
+    async function checkRoom() {
+      try {
+        const m = (await api("/meetups")).find((x) => x.meetup_id === room);
+        if (!m) return setStatus($("roomStatus"), `${room}번 모임방을 찾지 못했어요. 번호를 확인해 주세요.`, false);
+        const when = m.meet_at ? new Date(m.meet_at) : null;
+        $("roomName").textContent = m.name;
+        $("roomInfo").textContent = `${when ? when.toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }) : "시간 미정"} · 정원 ${m.capacity}명`;
+        $("roomName").hidden = $("roomInfo").hidden = false;
+        // 새 화면과 같은 기준: 만나는 시각에서 3시간이 지나면 끝난 모임이라 참여 버튼이 없다
+        if (when && Date.now() > when.getTime() + 3 * 3600 * 1000) setStatus($("roomStatus"), "이미 끝난 모임이라 참여할 수 없어요. 새 모임방을 만들어 주세요.", false);
+        else if (m.participant_count >= m.capacity) setStatus($("roomStatus"), `정원이 다 찼어요 (${m.participant_count}/${m.capacity}명). 더 들어올 수 없어요.`, false);
+      } catch (e) {
+        setStatus($("roomStatus"), `모임방을 확인하지 못했어요: ${e.message}`, false);
+      }
+    }
   </script>
 </body>
 </html>
