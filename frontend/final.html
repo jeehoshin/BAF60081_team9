@@ -845,7 +845,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <table>
         <thead><tr><th>남은 한계 (<code>docs/ai/NFR.md</code> 7절)</th><th>현재 영향</th><th>운영 전환 시 보완안</th></tr></thead>
         <tbody>
-          <tr><td><b>정식 로그인 없음</b></td><td>합류 때 받은 <b>본인 확인 열쇠</b>로 남의 이름 글쓰기·수정·내보내기는 차단(401, PR #47). 열쇠 도입 전 가입자는 예외, <code>/ai/feedback</code> 덮어쓰기·<code>GET /users</code> 공개는 남음</td><td>정식 로그인 도입, 예전 가입자에게도 열쇠 적용, 평가 권한 확인, 개인 목록 비공개</td></tr>
+          <tr><td><b>정식 로그인 없음</b></td><td><b>본인 확인 열쇠</b>로 이름 도용은 차단(PR #47). 예전 가입자는 예외, AI 평가 덮어쓰기·이용자 목록 공개는 남음</td><td>정식 로그인, 예전 가입자도 열쇠 적용, 평가 권한 확인, 이용자 목록 비공개</td></tr>
           <tr><td><b>메모리 캐시 휘발</b></td><td>서버 재배포·15분 슬립 시 LRU 캐시(256개) 초기화</td><td>Redis/DB 영속 캐시 도입 + 배포 직후 시연·인기 질의 자동 워밍업</td></tr>
           <tr><td><b>무료 티어 슬립·첫 화면 2초</b></td><td>깨우기 작업을 10분마다로 걸었지만 GitHub가 하루 1~3번만 실행 → 첫 접속 40초대(46.7초·42.7초 실측), 목록 2.17초</td><td>상시 유료 인스턴스 전환 + <code>/activities</code> 60초 캐시 및 응답 필드 경량화</td></tr>
           <tr><td><b>IP 기반 한도의 스푸핑 여지</b></td><td><code>X-Forwarded-For</code> 변조 가능(전체 30/분·하루 예산이 방어)</td><td>신뢰 프록시 홉 제한 + 로그인 토큰 기준 레이트 리밋 병행</td></tr>
