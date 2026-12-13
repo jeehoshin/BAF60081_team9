@@ -99,17 +99,30 @@
     }
   }
 
+  let pollStartedAt = 0;
+  let pollTurn = 0;
   async function pollMessages() {
     if (!activeId || document.hidden) return; // 탭이 안 보일 땐 쉰다
+    const mine = ++pollTurn;
+    pollStartedAt = Date.now();
     try {
-      renderMessages(await api(`/meetups/${activeId}/messages`));
+      const rows = await api(`/meetups/${activeId}/messages`);
+      if (mine === pollTurn) renderMessages(rows); // 늦게 온 예전 응답(다른 방 포함)은 버린다
     } catch (e) {
       /* 일시적 오류는 다음 폴링에서 재시도 */
+    } finally {
+      if (mine === pollTurn) pollStartedAt = 0;
     }
+  }
+  // 서버가 느릴 때 요청이 쌓이지 않게, 앞 요청이 끝나야 다음을 보낸다 (응답이 아예 없으면 20초 뒤 다시)
+  function pollIfIdle() {
+    if (pollStartedAt && Date.now() - pollStartedAt < 20000) return;
+    pollMessages();
   }
 
   async function openRoom(id) {
     activeId = id;
+    pollTurn++; // 이전 방에서 떠난 요청의 응답이 새 방에 그려지지 않게
     lastMsgSig = "";
     renderMessages.scrolled = false;
     if (pollTimer) clearInterval(pollTimer);
@@ -293,7 +306,7 @@
     }
 
     await pollMessages();
-    pollTimer = setInterval(pollMessages, 4000);
+    pollTimer = setInterval(pollIfIdle, 4000);
     document.querySelectorAll(".room-item").forEach((a) => a.classList.toggle("on", Number(a.dataset.room) === id));
   }
 

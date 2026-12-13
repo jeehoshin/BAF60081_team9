@@ -400,7 +400,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <span class="plat">Frontend · Vercel</span>
         <h4>React + TypeScript (AI 화면)</h4>
         <ul>
-          <li><code>#search</code> · <code>#ask</code> · <code>#draft</code> · <code>#ops</code></li>
+          <li><code>#search</code> · <code>#ask</code> · <code>#draft</code> · <code>#rooms</code>(모임방) · <code>#ops</code></li>
           <li>기존 서비스(모임·지도·분석)와 같은 API 공유</li>
           <li>장애 시 규칙 기반·저장본 자동 대체</li>
         </ul>
@@ -409,7 +409,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <span class="plat">Backend · Render (Oregon)</span>
         <h4>FastAPI · 수집기 · AI 엔진</h4>
         <ul>
-          <li><code>/ai/parse</code> · <code>/ai/ask</code> · <code>/ai/draft</code></li>
+          <li><code>/ai/parse</code> · <code>/ai/rank</code> · <code>/ai/ask</code> · <code>/ai/draft</code></li>
           <li><code>verify.py</code> 코드 검증 · <code>guard.py</code> 한도·예산</li>
           <li>GitHub Actions 매일 05:17 자동 수집·색인</li>
         </ul>
@@ -784,7 +784,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <div class="card">
         <span class="tag">가드레일 6종 &amp; 최적화 전후 (테스트 230개 이상 통과)</span>
         <ul style="margin-top:6px">
-          <li><b>분당 한도 · 하루 예산</b>: IP 10/분·전체 30/분 429 차단, 일반 400건 + 발표 우선 토큰(<code>AI_PRIORITY_TOKEN</code>) 100건 분리(<code>ai_logs</code> 집계).</li>
+          <li><b>분당 한도 · 하루 예산</b>: IP 10/분·전체 30/분 429 차단, 일반 400건 + 발표 우선 토큰(<code>AI_PRIORITY_TOKEN</code>) 100건 분리(<code>ai_logs</code> 집계). 발표자 노트북은 분당 한도에서도 제외.</li>
           <li><b>시간 예산</b>: 단계별 20초(최악 60초+) → 질문 1회 <b>전체 18초</b>(조건 추출 6초), 남은 시간 1초 미만이면 예비 모델 생략.</li>
           <li><b>개인정보 가리기</b>: 외부 전송·로그 전 전화·이메일·주민·카드번호 자동 마스킹(모임 채팅 전송 0건).</li>
           <li><b>키 분리 · 관리자 토큰</b>: 키는 서버 <code>.env</code>만, 관리 API 5개 <code>x-collect-token</code> 보호, 설정 이탈 시 <code>[설정 경고]</code>.</li>
@@ -888,7 +888,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <div class="card accent">
         <span class="tag">시연 실패 시 4겹 대안</span><div class="band thin"></div>
         <ul style="margin:6px 0 0;padding-left:18px;font-size:14.5px">
-          <li><b>사전 워밍업</b>: 30분 전 <code>/health/deep</code> 호출 + <code>#priority=</code> 우선 토큰(예비 100건) + 시연 질문 사전 캐싱</li>
+          <li><b>사전 워밍업</b>: 30분 전 <code>/health/deep</code> 호출, 시작 직전까지 화면 켜 두기 + <code>#priority=</code> 우선 토큰(예비 100건) + 시연 질문 사전 캐싱</li>
           <li><b>주 모델 장애·429</b>: 예비 모델 Groq(<code>qwen3.8-27b</code>) 자동 전환</li>
           <li><b>서버 불가 시</b>: 화면이 규칙 기반 검색·저장본 데이터로 자동 전환 + 시연 상태 패널로 예외 UI 시연</li>
           <li><b>한도 보호</b>: 12/14 밤 자동 수집 중지 · 12/15 당일 실험·색인 금지</li>

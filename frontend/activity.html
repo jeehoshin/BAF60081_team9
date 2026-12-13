@@ -76,11 +76,16 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    let chatStartedAt = 0;
+    let chatTurn = 0;
     async function loadMessages(meetupId) {
       const box = document.getElementById("chatBox");
       if (!box) return;
+      const mine = ++chatTurn;
+      chatStartedAt = Date.now();
       try {
         const msgs = await api(`/meetups/${meetupId}/messages`);
+        if (mine !== chatTurn) return; // 늦게 온 예전 응답은 버린다
         box.innerHTML = msgs.map((m) => `
           <div class="chat-line">
             <strong>${escapeHtml(m.nickname || "?")}</strong>
@@ -90,7 +95,9 @@
         `).join("") || `<p class="hint">첫 메시지를 남겨보세요. 라이브 보드에도 뜹니다.</p>`;
         box.scrollTop = box.scrollHeight;
       } catch (e) {
-        box.innerHTML = `<p class="status err">${escapeHtml(e.message)}</p>`;
+        if (mine === chatTurn) box.innerHTML = `<p class="status err">${escapeHtml(e.message)}</p>`;
+      } finally {
+        if (mine === chatTurn) chatStartedAt = 0;
       }
     }
 
@@ -103,7 +110,11 @@
       ).join(" ") || `<span class="hint">참여자 없음</span>`;
       await loadMessages(meetupId);
       if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(() => { if (!document.hidden) loadMessages(meetupId); }, 5000);
+      // 서버가 느릴 때 요청이 쌓이지 않게, 앞 요청이 끝나야 다음을 보낸다 (응답이 아예 없으면 20초 뒤 다시)
+      pollTimer = setInterval(() => {
+        if (document.hidden || (chatStartedAt && Date.now() - chatStartedAt < 20000)) return;
+        loadMessages(meetupId);
+      }, 5000);
     }
 
     async function load() {

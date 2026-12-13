@@ -91,7 +91,13 @@ def _too_many(message: str, retry_after: float, code: str = "rate_limit") -> HTT
 
 
 def check_rate(request: Request) -> None:
-    """AI 엔드포인트 의존성. 사람별 한도를 먼저 보고, 그다음 서버 전체 한도를 본다."""
+    """AI 엔드포인트 의존성. 사람별 한도를 먼저 보고, 그다음 서버 전체 한도를 본다.
+
+    발표자 노트북(우선 토큰)은 세지 않는다. 발표장에서는 청중과 같은 와이파이(같은 IP)라
+    청중이 몇 번만 눌러도 발표자 화면까지 막히기 때문이다. 하루 예산은 그대로 적용된다.
+    """
+    if has_priority(request):
+        return
     settings = get_settings()
     wait = limiter.hit(f"ip:{client_key(request)}", settings.ai_rate_per_minute)
     if wait is not None:

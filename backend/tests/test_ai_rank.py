@@ -97,6 +97,24 @@ class RankTests(unittest.TestCase):
         # 검색·질문용 한도는 깎이지 않았다
         self.assertIsNone(guard.limiter.hit("ip:testclient", 2))
 
+    def test_presenter_token_is_not_rate_limited(self):
+        self.settings.ai_rate_per_minute, self.settings.ai_priority_token = 1, "demo-priority"
+        body = {"terms": ["크리스마스"], "ids": [1]}
+        codes = [self.client.post("/ai/rank", json=body, headers={"x-ai-priority": "demo-priority"}).status_code for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 200])
+
+    def test_personal_info_is_never_embedded(self):
+        with patch.object(self.embedder, "embed_texts", wraps=self.embedder.embed_texts) as embed:
+            for term in ("010-1234-5678", "someone@example.com"):
+                r = self.client.post("/ai/rank", json={"terms": [term], "ids": [1]})
+                self.assertEqual((r.status_code, r.json()["scores"]), (200, []))
+            embed.assert_not_called()
+            # 30자 경계에 걸친 번호도 잘리기 전에 가린다
+            self.client.post("/ai/rank", json={"terms": ["크리스마스에 같이 볼 공연 찾아줘요 연락처 010-1234-5678"], "ids": [1]})
+        sent = embed.call_args.args[0][0]
+        self.assertIn("크리스마스", sent)
+        self.assertNotIn("010", sent)
+
 
 class ParseVersionTests(unittest.TestCase):
     def test_search_uses_v4_and_ask_stays_on_v3(self):

@@ -322,6 +322,28 @@ class AnswerFixTests(unittest.TestCase):
         self.assertFalse(verify(output("6살 아이와 볼 공연입니다.", "테스트 행사 안내"), docs,
                                 question="5살 아이랑 볼 공연").grounded)
 
+    def test_price_in_question_is_not_evidence(self):
+        docs = [SourceDoc(1, {"title": "테스트 행사"}, "테스트 행사 안내")]
+        for question, sentence, expected in [
+            ("입장료 30,000원 맞아?", "입장료는 30,000원입니다.", False),
+            ("입장료 3만원 맞아?", "입장료는 3만 원입니다.", False),
+            ("3만원 이하 공연 추천해줘", "티켓은 3만원입니다.", False),
+            ("3만원 이하 공연 추천해줘", "3만원 이하로 볼 수 있는 공연입니다.", True),
+            ("3만원 이하 공연 추천해줘", "예산 3만원에 맞춰 찾은 공연입니다.", True),
+        ]:
+            with self.subTest(question=question, sentence=sentence):
+                self.assertEqual(verify(output(sentence, "테스트 행사 안내"), docs, question=question).grounded, expected)
+
+    def test_cheon_won_is_checked(self):
+        for source, sentence, expected in [
+            ("가격 5,000원", "관람료는 5천원입니다.", True),
+            ("가격 5천 원", "관람료는 5,000원입니다.", True),
+            ("가격 5,000원", "관람료는 9천원입니다.", False),
+        ]:
+            with self.subTest(source=source, sentence=sentence):
+                docs = [SourceDoc(1, {"title": "테스트 행사"}, source)]
+                self.assertEqual(verify(output(sentence, source), docs).grounded, expected)
+
     def ask_twice(self, out, *, parse_error=False, question="사용자 주말 러닝", empty_store=False):
         row = self.row()
         store, fake = MemoryStore(), FakeEmbedder()

@@ -80,6 +80,7 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
   const lastId = useRef<number | null>(null); // 마지막으로 본 메시지 번호
   const atBottom = useRef(true); // 메시지 목록 맨 아래를 보고 있는지
   const lastPoll = useRef(0);
+  const actions = useRef(0); // 내가 보내기·참여·나가기·내보내기를 한 횟수. 그 전에 떠난 조회 결과는 버린다
   const hiddenNew = useRef(0); // 다른 탭을 보는 동안 온 새 메시지 수 (탭 제목에 표시)
   const baseTitle = useRef(document.title);
 
@@ -131,17 +132,24 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
   useEffect(() => {
     if (!meetup) return;
     let alive = true;
+    let inFlight = false; // 서버가 느릴 때 요청이 쌓이지 않게, 앞 조회가 끝나야 다음 조회를 보낸다
     const tick = () => {
+      if (inFlight) return;
       if (document.hidden && Date.now() - lastPoll.current < HIDDEN_POLL_MS) return;
       lastPoll.current = Date.now();
+      inFlight = true;
+      const startedAt = actions.current;
       Promise.all([listTalks(meetupId), listMembers(meetupId)])
         .then(([ts, ps]) => {
-          if (!alive) return;
+          if (!alive || startedAt !== actions.current) return;
           setTalks(ts);
           setMembers(ps);
         })
         .catch(() => {
           /* 잠깐 끊겨도 다음 차례에 다시 부른다 */
+        })
+        .finally(() => {
+          inFlight = false;
         });
     };
     const timer = setInterval(tick, POLL_MS);
@@ -227,7 +235,9 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
         setMe(user);
       }
       await joinMeetup(meetupId, user.user_id);
-      setMembers(await listMembers(meetupId));
+      const joinedMembers = await listMembers(meetupId);
+      actions.current++;
+      setMembers(joinedMembers);
       rememberRoom(meetup);
       onChanged?.();
     } catch (error) {
@@ -251,7 +261,9 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     setActionError("");
     try {
       await leaveMeetup(meetupId, me.user_id);
-      setMembers(await listMembers(meetupId));
+      const restMembers = await listMembers(meetupId);
+      actions.current++;
+      setMembers(restMembers);
       forgetRoom(meetupId);
       onChanged?.();
     } catch (error) {
@@ -269,7 +281,9 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     setActionError("");
     try {
       await leaveMeetup(meetupId, m.user_id);
-      setMembers(await listMembers(meetupId));
+      const restMembers = await listMembers(meetupId);
+      actions.current++;
+      setMembers(restMembers);
       onChanged?.();
     } catch (error) {
       setActionError(error instanceof SaveError ? error.message : "내보내지 못했어요. 잠시 뒤 다시 시도해 주세요.");
@@ -286,6 +300,7 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     setActionError("");
     try {
       const msg = await sendTalk(meetupId, me.user_id, body);
+      actions.current++;
       setDraft("");
       setTalks((ts) => (ts.some((t) => t.message_id === msg.message_id) ? ts : [...ts, msg]));
     } catch (error) {

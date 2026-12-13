@@ -143,7 +143,10 @@ def run_reindex(
 
 
 def _check_rank_rate(request: Request) -> None:
-    """의미 순위는 검색마다 따라붙으므로 AI 질문과 다른 칸에서 따로 센다 (검색 횟수를 깎지 않게)."""
+    """의미 순위는 검색마다 따라붙으므로 AI 질문과 다른 칸에서 따로 센다 (검색 횟수를 깎지 않게).
+    발표자 노트북(우선 토큰)은 guard.check_rate와 같은 이유로 세지 않는다."""
+    if guard.has_priority(request):
+        return
     settings = get_settings()
     wait = guard.limiter.hit(f"rank:{guard.client_key(request)}", settings.ai_rate_per_minute)
     if wait is not None:
