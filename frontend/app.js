@@ -171,7 +171,7 @@ const NAV_ITEMS = [
   ["live", "live.html", "라이브"],
   ["qr", "qr.html", "QR"],
   ["register", "register.html", "합류"],
-  ["pitch", "pitch.html", "발표자료"],
+  ["pitch", "final.html", "발표자료"],
 ];
 
 function renderNav() {

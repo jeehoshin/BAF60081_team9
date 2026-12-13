@@ -5,21 +5,29 @@
 - 같은 취향어는 질문 벡터를 캐시해 임베딩 한도를 아낀다.
 """
 
+import re
+
 from app.ai import llm
 from app.ai.embed import get_embedder
+from app.ai.privacy import mask_pii
 from app.ai.store import get_store
 from app.config import get_settings
 
 MAX_TERMS = 5
 MAX_IDS = 2000
 SNIPPET = 80
+PII_LABEL = re.compile(r"\[(?:이메일|주민번호|카드번호|전화번호)\]")
 
 
 def clean_terms(terms):
-    """빈 말·중복을 빼고 앞에서부터 최대 5개만 쓴다."""
+    """개인정보·빈 말·중복을 빼고 앞에서부터 최대 5개만 쓴다.
+
+    개인정보는 30자로 자르기 전에 가린다. 먼저 자르면 번호가 중간에 끊겨 가리기 규칙에 안 걸린다.
+    """
     out = []
     for term in terms:
-        term = " ".join(str(term).split())[:30]
+        term = PII_LABEL.sub(" ", mask_pii(" ".join(str(term).split()))[0])
+        term = " ".join(term.split())[:30]
         if term and term not in out:
             out.append(term)
     return out[:MAX_TERMS]

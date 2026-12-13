@@ -22,13 +22,18 @@ FACT = r"(?:만\s*)?\d[\d,]*\s*(?:개월|시간|세|살|분|원)|(?<!\d)\d[\d,]*
 NAMES = r"""「([^」]+)」|『([^』]+)』|《([^》]+)》|〈([^〉]+)〉|<([^>]+)>|"([^"\n]+)"|'([^'\n]+)'|‘([^’\n]+)’|“([^”\n]+)”"""
 # 한국어 금액 표기("3만원", "2만 5천 원", "1.5만원")를 숫자로 바꿔 원문 숫자와 대조한다.
 MAN_WON = r"(\d+(?:\.\d+)?)\s*만\s*(?:(\d+)\s*천)?\s*원"
+CHEON_WON = r"(?<![\d.,])(\d+)\s*천\s*원"
+# 질문에 나온 금액은 '3만원 이하·3만원 예산'처럼 질문 조건을 되풀이할 때만 허용한다.
+# "입장료 3만원 맞아?"라는 질문에 자료에 없는 "입장료는 3만원입니다"가 통과하던 빈틈을 막는다 (12/13 검토).
+BUDGET_AFTER = r"\s*(?:짜리\s*)?(?:이하|미만|이내|예산|내(?:로|에서))"
+BUDGET_BEFORE = r"예산\s*(?:은|인|이|:)?\s*$"
 
 
 def _man_won(text):
     def to_won(m):
         won = round(float(m[1]) * 10000) + (int(m[2]) * 1000 if m[2] else 0)
         return f"{won}원"
-    return re.sub(MAN_WON, to_won, text)
+    return re.sub(CHEON_WON, lambda m: f"{int(m[1]) * 1000}원", re.sub(MAN_WON, to_won, text))
 
 
 @dataclass
@@ -76,7 +81,7 @@ def _number_reason(sentence, source, question=None):
                 return f"자료에 없는 숫자 '{match[0]}'"
             covered.append(match.span())
     numbers = {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", source)} | question_numbers
-    won_numbers = {int(n.replace(",", "")) for n in re.findall(r"(\d[\d,]*)\s*원", source)} | question_numbers
+    won_numbers = {int(n.replace(",", "")) for n in re.findall(r"(\d[\d,]*)\s*원", source)}
     for match in re.finditer(FACT, sentence):
         if any(start <= match.start() < end for start, end in covered):
             continue
@@ -84,7 +89,10 @@ def _number_reason(sentence, source, question=None):
         number = re.search(r"\d[\d,]*", token)[0].replace(",", "")
         if not re.search(r"원|세|살|개월|분|시간", token) and len(number) < 2:
             continue
-        allowed = won_numbers if "원" in token else numbers
+        allowed = numbers
+        if "원" in token:
+            budget = re.match(BUDGET_AFTER, sentence[match.end():]) or re.search(BUDGET_BEFORE, sentence[:match.start()])
+            allowed = won_numbers | question_numbers if budget else won_numbers
         if int(number) not in allowed:
             return f"자료에 없는 숫자 '{token.strip()}'"
     return None

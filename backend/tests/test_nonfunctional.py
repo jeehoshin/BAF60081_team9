@@ -254,6 +254,16 @@ class GuardApiTests(ApiCase):
         codes = [self.parse(headers={"x-forwarded-for": f"198.51.100.{i}"})[0].status_code for i in range(4)]
         self.assertEqual(codes, [200, 200, 200, 429])
 
+    def test_presenter_token_skips_minute_limits_but_audience_does_not(self):
+        # 발표장에서는 청중과 발표자가 같은 와이파이(같은 IP)를 쓴다
+        self.config.ai_rate_per_minute, self.config.ai_global_per_minute = 1, 1
+        self.config.ai_priority_token = "demo-priority"
+        self.assertEqual(self.parse()[0].status_code, 200)
+        self.assertEqual(self.parse()[0].status_code, 429)
+        for _ in range(3):
+            self.assertEqual(self.parse(headers={"x-ai-priority": "demo-priority"})[0].status_code, 200)
+        self.assertEqual(self.parse(headers={"x-ai-priority": "wrong"})[0].status_code, 429)
+
     def test_daily_budget_blocks_before_calling_ai_and_keeps_reserve(self):
         self.config.ai_daily_budget, self.config.ai_daily_reserve = 10, 4
         self.add_logs(6)  # 일반 이용자 몫(10-4=6)을 다 썼다

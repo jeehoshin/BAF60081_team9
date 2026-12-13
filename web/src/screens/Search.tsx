@@ -396,7 +396,8 @@ const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 function searchTerms(p: Parsed, query: string): string[] {
   const words = meaningTerms(p);
   if (words.length || p.ignored.length || countRecognized(p.conditions) > 0) return words;
-  const whole = query.trim().slice(0, 30);
+  // 30자 자르기는 서버가 개인정보를 가린 뒤에 한다 (여기서 자르면 전화번호가 중간에 끊겨 못 가린다)
+  const whole = query.trim();
   return whole ? [whole] : [];
 }
 
@@ -407,8 +408,8 @@ function MeaningBar({ terms, state, onRemove }: { terms: string[]; state: "loadi
     <p className="meaning-bar small">
       <span className="chip meaning mini">🔎 의미</span>
       {terms.map((w) => (
-        <span key={w} className="chip meaning">
-          {w}
+        <span key={w} className="chip meaning" title={w}>
+          {w.length > 30 ? `${w.slice(0, 30)}…` : w}
           <button aria-label={`${w} 의미 순서에서 빼기`} onClick={() => onRemove(w)}>
             ✕
           </button>

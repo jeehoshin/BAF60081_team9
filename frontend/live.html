@@ -54,9 +54,17 @@
         : `<li class="muted">아직 없음 — QR로 들어와 보세요</li>`;
     }
 
+    // 서버가 느릴 때 요청이 쌓이지 않게, 앞 요청이 끝나야 다음 요청을 보낸다.
+    // 응답이 아예 안 오면 화면이 멈추지 않게 20초 뒤에는 새로 부르고, 늦게 온 예전 응답은 버린다.
+    let startedAt = 0;
+    let turn = 0;
     async function tick() {
+      if (startedAt && Date.now() - startedAt < 20000) return;
+      startedAt = Date.now();
+      const mine = ++turn;
       try {
         const data = await api("/live");
+        if (mine !== turn) return;
         const c = data.counts;
         document.getElementById("kpi").innerHTML = `
           <div class="stat"><span>이용자</span><b>${c.users}</b></div>
@@ -84,7 +92,9 @@
         });
         setStatus(document.getElementById("status"), `갱신 ${new Date().toLocaleTimeString("ko-KR")}`, true);
       } catch (e) {
-        setStatus(document.getElementById("status"), `연결 실패: ${e.message}`, false);
+        if (mine === turn) setStatus(document.getElementById("status"), `연결 실패: ${e.message}`, false);
+      } finally {
+        if (mine === turn) startedAt = 0;
       }
     }
     tick();

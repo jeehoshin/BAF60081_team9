@@ -372,7 +372,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
 
     <div class="swot">
       <div class="card"><span class="s-h s-s">S · 강점</span><p>공공 API 3종 매일 자동 수집, 4겹 오답 대응(SQL·pgvector·인용·코드 검증), 탐색→질문→모임 저장 원스톱 흐름.</p></div>
-      <div class="card"><span class="s-h s-w">W · 약점</span><p>무료 티어 제약(Render 슬립, Gemini 하루 500건·임베딩 1,000건), 서울·대전 2개 도시 한정, 본인 인증 미구현.</p></div>
+      <div class="card"><span class="s-h s-w">W · 약점</span><p>무료 티어 제약(Render 슬립, Gemini 하루 500건·임베딩 1,000건), 서울·대전 2개 도시 한정, 로그인 없이 닉네임 + 브라우저 열쇠로만 본인 확인.</p></div>
       <div class="card"><span class="s-h s-o">O · 기회 <span class="assume">가정</span></span><p>범용 AI 환각 피로감에 따른 '출처 있는 도메인 RAG' 수요, 비수도권 중소 행사·지자체 축제 홍보 수요.</p></div>
       <div class="card"><span class="s-h s-t">T · 위협</span><p>대형 예매처·포털의 자체 AI 검색 도입, 공공 API 호출 제한·스펙 변경, 무료 LLM 한도 정책 축소.</p></div>
     </div>
@@ -400,7 +400,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <span class="plat">Frontend · Vercel</span>
         <h4>React + TypeScript (AI 화면)</h4>
         <ul>
-          <li><code>#search</code> · <code>#ask</code> · <code>#draft</code> · <code>#ops</code></li>
+          <li><code>#search</code> · <code>#ask</code> · <code>#draft</code> · <code>#rooms</code>(모임방) · <code>#ops</code></li>
           <li>기존 서비스(모임·지도·분석)와 같은 API 공유</li>
           <li>장애 시 규칙 기반·저장본 자동 대체</li>
         </ul>
@@ -409,7 +409,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <span class="plat">Backend · Render (Oregon)</span>
         <h4>FastAPI · 수집기 · AI 엔진</h4>
         <ul>
-          <li><code>/ai/parse</code> · <code>/ai/ask</code> · <code>/ai/draft</code></li>
+          <li><code>/ai/parse</code> · <code>/ai/rank</code> · <code>/ai/ask</code> · <code>/ai/draft</code></li>
           <li><code>verify.py</code> 코드 검증 · <code>guard.py</code> 한도·예산</li>
           <li>GitHub Actions 매일 05:17 자동 수집·색인</li>
         </ul>
@@ -784,7 +784,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <div class="card">
         <span class="tag">가드레일 6종 &amp; 최적화 전후 (테스트 230개 이상 통과)</span>
         <ul style="margin-top:6px">
-          <li><b>분당 한도 · 하루 예산</b>: IP 10/분·전체 30/분 429 차단, 일반 400건 + 발표 우선 토큰(<code>AI_PRIORITY_TOKEN</code>) 100건 분리(<code>ai_logs</code> 집계).</li>
+          <li><b>분당 한도 · 하루 예산</b>: IP 10/분·전체 30/분 429 차단, 일반 400건 + 발표 우선 토큰(<code>AI_PRIORITY_TOKEN</code>) 100건 분리(<code>ai_logs</code> 집계). 발표자 노트북은 분당 한도에서도 제외.</li>
           <li><b>시간 예산</b>: 단계별 20초(최악 60초+) → 질문 1회 <b>전체 18초</b>(조건 추출 6초), 남은 시간 1초 미만이면 예비 모델 생략.</li>
           <li><b>개인정보 가리기</b>: 외부 전송·로그 전 전화·이메일·주민·카드번호 자동 마스킹(모임 채팅 전송 0건).</li>
           <li><b>키 분리 · 관리자 토큰</b>: 키는 서버 <code>.env</code>만, 관리 API 5개 <code>x-collect-token</code> 보호, 설정 이탈 시 <code>[설정 경고]</code>.</li>
@@ -845,7 +845,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <table>
         <thead><tr><th>남은 한계 (<code>docs/ai/NFR.md</code> 7절)</th><th>현재 영향</th><th>운영 전환 시 보완안</th></tr></thead>
         <tbody>
-          <tr><td><b>본인 인증 없음</b></td><td><code>user_id</code>만으로 수정·탈퇴·<code>/ai/feedback</code> 덮어쓰기 가능, <code>GET /users</code> 공개</td><td>합류 시 임의 세션 토큰 발급 및 수정·탈퇴·평가 권한 검증, 개인 목록 비공개</td></tr>
+          <tr><td><b>본인 확인은 브라우저 열쇠까지</b></td><td>합류 때 준 열쇠로 글쓰기·참여·수정·내보내기를 확인(DB에는 해시만 저장). 열쇠 도입 전 계정은 예외, <code>/ai/feedback</code> 덮어쓰기 가능, <code>GET /users</code> 공개</td><td>예전 계정 정리, 평가에도 권한 확인, 개인 목록 비공개, 기기를 바꿔도 되는 로그인</td></tr>
           <tr><td><b>메모리 캐시 휘발</b></td><td>서버 재배포·15분 슬립 시 LRU 캐시(256개) 초기화</td><td>Redis/DB 영속 캐시 도입 + 배포 직후 시연·인기 질의 자동 워밍업</td></tr>
           <tr><td><b>무료 티어 슬립·첫 화면 2초</b></td><td>깨우기 작업을 10분마다로 걸었지만 GitHub가 하루 1~3번만 실행 → 첫 접속 40초대(46.7초·42.7초 실측), 목록 2.17초</td><td>상시 유료 인스턴스 전환 + <code>/activities</code> 60초 캐시 및 응답 필드 경량화</td></tr>
           <tr><td><b>IP 기반 한도의 스푸핑 여지</b></td><td><code>X-Forwarded-For</code> 변조 가능(전체 30/분·하루 예산이 방어)</td><td>신뢰 프록시 홉 제한 + 로그인 토큰 기준 레이트 리밋 병행</td></tr>
@@ -888,7 +888,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <div class="card accent">
         <span class="tag">시연 실패 시 4겹 대안</span><div class="band thin"></div>
         <ul style="margin:6px 0 0;padding-left:18px;font-size:14.5px">
-          <li><b>사전 워밍업</b>: 30분 전 <code>/health/deep</code> 호출 + <code>#priority=</code> 우선 토큰(예비 100건) + 시연 질문 사전 캐싱</li>
+          <li><b>사전 워밍업</b>: 30분 전 <code>/health/deep</code> 호출, 시작 직전까지 화면 켜 두기 + <code>#priority=</code> 우선 토큰(예비 100건) + 시연 질문 사전 캐싱</li>
           <li><b>주 모델 장애·429</b>: 예비 모델 Groq(<code>qwen3.8-27b</code>) 자동 전환</li>
           <li><b>서버 불가 시</b>: 화면이 규칙 기반 검색·저장본 데이터로 자동 전환 + 시연 상태 패널로 예외 UI 시연</li>
           <li><b>한도 보호</b>: 12/14 밤 자동 수집 중지 · 12/15 당일 실험·색인 금지</li>
@@ -989,7 +989,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <h3>이번 학기에 남긴 것</h3>
         <ul>
           <li>서울·대전 2개 도시 범위, 무료 클라우드 슬립·일일 한도 제약.</li>
-          <li>로그인·본인 인증 미구현, 메모리 캐시 휘발.</li>
+          <li>로그인 미구현(닉네임 + 브라우저 열쇠로 본인 확인), 메모리 캐시 휘발.</li>
           <li>5주차에 구상했던 <b>에이전트</b>와 <b>키워드+벡터 하이브리드 검색</b>은 이번 범위에서 미구현.</li>
         </ul>
       </div>
@@ -1000,7 +1000,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <ul>
           <li><b>하이브리드 검색 (향후)</b>: BM25 키워드 + pgvector 결합으로 희귀 키워드(q09)·비교 질의 누락(q20) 개선.</li>
           <li><b>에이전트 (향후)</b>: 기상청 날씨 연동 AI 답변(물어볼래?), MCP 기반 수집 이상 점검 에이전트.</li>
-          <li><b>운영 전환 (향후)</b>: 경량 인증 토큰, 영속 캐시(DB/Redis), 전국 시·군·구 및 텍스트 분석 군집 추천 연동.</li>
+          <li><b>운영 전환 (향후)</b>: 로그인(기기 이동), 영속 캐시(DB/Redis), 전국 시·군·구 및 텍스트 분석 군집 추천 연동.</li>
         </ul>
       </div>
     </div>
