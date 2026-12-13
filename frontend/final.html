@@ -325,10 +325,10 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <span class="rubric">평가 20%</span>
       <span class="time">권장 0:40 – 3:10 (2분 30초)</span>
     </div>
-    <p class="msg">문화 행사 정보는 3개 기관에 흩어져 있고 서울에 몰려 있으며, 기존 공공데이터는 텍스트 부족과 빠른 종료 때문에 일반 검색·챗봇으로 풀기 어렵습니다.</p>
+    <p class="msg">문화 행사 정보는 여러 곳에 흩어져 한곳에 모여 있지 않고 공연은 서울에 몰려 있으며, 기존 공공데이터는 텍스트 부족과 빠른 종료 때문에 일반 검색·챗봇으로 풀기 어렵습니다.</p>
 
     <div class="stats">
-      <div class="stat"><b>약 30배</b><small>KOPIS 전수 통계 기준 실제 공연 상연 횟수: 서울이 대전의 약 30배 (출처: <code>pitch.html</code>)</small></div>
+      <div class="stat"><b>약 7.5배</b><small>공연 상연 횟수: 서울 42,972회, 경기·인천 합계 5,717회 (KOPIS 통계 2026.7~11, <code>GET /stats/kopis</code>)</small></div>
       <div class="stat"><b>84건 (11%)</b><small>초기 DB 731건 중 긴 상세 설명 보유 행사 비율 · 줄바꿈 0개 (12/06, <code>EXPERIMENTS.md</code>)</small></div>
       <div class="stat"><b>33 / 40건</b><small>KOPIS 공연 샘플 중 글 없이 소개 이미지만 제공한 비율 (11/22 실측, <code>plan.html</code>)</small></div>
       <div class="stat"><b>190 → 22건</b><small>재수집 없을 때 11/22 진행 행사가 한 달 뒤(12/23) 남는 수 (<code>plan.html</code>)</small></div>
@@ -337,18 +337,18 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
     <div class="grid3">
       <div class="card">
         <span class="tag">문제 1 · 정보 분산 &amp; 탐색 피로</span><div class="band thin"></div>
-        <h3>3개 기관, 4~5단계 필터</h3>
-        <p>공연은 KOPIS, 축제는 관광공사, 전시는 문화정보원으로 흩어져 있습니다. "이번 주말 종로 3만 원 이하 연극" 한 문장을 기존 사이트에서는 드롭다운 여러 번으로 바꿔야 합니다.</p>
+        <h3>한곳에 모인 데가 없고, 필터는 4~5단계</h3>
+        <p>공연은 KOPIS, 축제는 관광공사, 전시는 문화정보원 등으로 흩어져 있고, 모여 있는 곳이 없습니다. "이번 주말 종로 3만 원 이하 공연" 한 문장을 기존 사이트에서는 드롭다운 여러 번으로 바꿔야 합니다.</p>
       </div>
       <div class="card">
-        <span class="tag">문제 2 · 비수도권 공급 격차</span><div class="band thin"></div>
-        <h3>서울 집중, 대전은 통합 탐색 필수</h3>
-        <p>공연 시장이 서울에 극단적으로 몰려 있어(상연 횟수 약 30배, 주말 관객 집중) 대전 같은 비수도권은 예매처 하나만 보면 선택지가 적습니다. 공연·축제·전시를 한곳에 모아야 합니다.</p>
+        <span class="tag">문제 2 · 지역 공급 격차</span><div class="band thin"></div>
+        <h3>같은 수도권도 서울에 집중</h3>
+        <p>상연 횟수는 서울이 경기·인천을 합친 것의 약 7.5배이고, 인구 10만 명당으로도 약 14배(463회 대 34회)입니다. 어디서 무엇이 열리는지 공연·축제·전시를 한곳에 모아 봐야 합니다.</p>
       </div>
       <div class="card">
         <span class="tag">문제 3 · 동행 모집 장벽 <span class="assume">가정</span></span><div class="band thin"></div>
         <h3>혼자 가기 망설여지는 마지막 한 걸음</h3>
-        <p>페르소나(32세 직장인 서연)는 전시·연극 동행을 원하지만, 모임 제목·시간·장소·소개를 백지에서 쓰는 부담 때문에 미루게 됩니다. <span class="assume">사용자 설문 미실시 가정</span></p>
+        <p>단톡방에 "이거 보러 갈 사람?"을 올려도 숫자 1만 사라지고 답이 없습니다. 모임 제목·시간·장소·소개를 백지에서 쓰는 부담까지 겹쳐 결국 미루게 됩니다.</p>
       </div>
     </div>
   </div>
