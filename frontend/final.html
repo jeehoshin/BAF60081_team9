@@ -325,10 +325,10 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <span class="rubric">평가 20%</span>
       <span class="time">권장 0:40 – 3:10 (2분 30초)</span>
     </div>
-    <p class="msg">문화 행사 정보는 3개 기관에 흩어져 있고 서울에 몰려 있으며, 기존 공공데이터는 텍스트 부족과 빠른 종료 때문에 일반 검색·챗봇으로 풀기 어렵습니다.</p>
+    <p class="msg">문화 행사 정보는 여러 곳에 흩어져 한곳에 모여 있지 않고 공연은 서울에 몰려 있으며, 기존 공공데이터는 텍스트 부족과 빠른 종료 때문에 일반 검색·챗봇으로 풀기 어렵습니다.</p>
 
     <div class="stats">
-      <div class="stat"><b>약 30배</b><small>KOPIS 전수 통계 기준 실제 공연 상연 횟수: 서울이 대전의 약 30배 (출처: <code>pitch.html</code>)</small></div>
+      <div class="stat"><b>약 7.5배</b><small>공연 상연 횟수: 서울 42,972회, 경기·인천 합계 5,717회 (KOPIS 통계 2026.7~11, <code>GET /stats/kopis</code>)</small></div>
       <div class="stat"><b>84건 (11%)</b><small>초기 DB 731건 중 긴 상세 설명 보유 행사 비율 · 줄바꿈 0개 (12/06, <code>EXPERIMENTS.md</code>)</small></div>
       <div class="stat"><b>33 / 40건</b><small>KOPIS 공연 샘플 중 글 없이 소개 이미지만 제공한 비율 (11/22 실측, <code>plan.html</code>)</small></div>
       <div class="stat"><b>190 → 22건</b><small>재수집 없을 때 11/22 진행 행사가 한 달 뒤(12/23) 남는 수 (<code>plan.html</code>)</small></div>
@@ -337,18 +337,18 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
     <div class="grid3">
       <div class="card">
         <span class="tag">문제 1 · 정보 분산 &amp; 탐색 피로</span><div class="band thin"></div>
-        <h3>3개 기관, 4~5단계 필터</h3>
-        <p>공연은 KOPIS, 축제는 관광공사, 전시는 문화정보원으로 흩어져 있습니다. "이번 주말 종로 3만 원 이하 연극" 한 문장을 기존 사이트에서는 드롭다운 여러 번으로 바꿔야 합니다.</p>
+        <h3>한곳에 모인 데가 없고, 필터는 4~5단계</h3>
+        <p>공연은 KOPIS, 축제는 관광공사, 전시는 문화정보원 등으로 흩어져 있고, 모여 있는 곳이 없습니다. "이번 주말 종로 3만 원 이하 공연" 한 문장을 기존 사이트에서는 드롭다운 여러 번으로 바꿔야 합니다.</p>
       </div>
       <div class="card">
-        <span class="tag">문제 2 · 비수도권 공급 격차</span><div class="band thin"></div>
-        <h3>서울 집중, 대전은 통합 탐색 필수</h3>
-        <p>공연 시장이 서울에 극단적으로 몰려 있어(상연 횟수 약 30배, 주말 관객 집중) 대전 같은 비수도권은 예매처 하나만 보면 선택지가 적습니다. 공연·축제·전시를 한곳에 모아야 합니다.</p>
+        <span class="tag">문제 2 · 지역 공급 격차</span><div class="band thin"></div>
+        <h3>같은 수도권도 서울에 집중</h3>
+        <p>상연 횟수는 서울이 경기·인천을 합친 것의 약 7.5배이고, 인구 10만 명당으로도 약 14배(463회 대 34회)입니다. 어디서 무엇이 열리는지 공연·축제·전시를 한곳에 모아 봐야 합니다.</p>
       </div>
       <div class="card">
         <span class="tag">문제 3 · 동행 모집 장벽 <span class="assume">가정</span></span><div class="band thin"></div>
         <h3>혼자 가기 망설여지는 마지막 한 걸음</h3>
-        <p>페르소나(32세 직장인 서연)는 전시·연극 동행을 원하지만, 모임 제목·시간·장소·소개를 백지에서 쓰는 부담 때문에 미루게 됩니다. <span class="assume">사용자 설문 미실시 가정</span></p>
+        <p>단톡방에 "이거 보러 갈 사람?"을 올려도 숫자 1만 사라지고 답이 없습니다. 모임 제목·시간·장소·소개를 백지에서 쓰는 부담까지 겹쳐 결국 미루게 됩니다.</p>
       </div>
     </div>
   </div>
@@ -372,7 +372,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
 
     <div class="swot">
       <div class="card"><span class="s-h s-s">S · 강점</span><p>공공 API 3종 매일 자동 수집, 4겹 오답 대응(SQL·pgvector·인용·코드 검증), 탐색→질문→모임 저장 원스톱 흐름.</p></div>
-      <div class="card"><span class="s-h s-w">W · 약점</span><p>무료 티어 제약(Render 슬립, Gemini 하루 500건·임베딩 1,000건), 서울·대전 2개 도시 한정, 본인 인증 미구현.</p></div>
+      <div class="card"><span class="s-h s-w">W · 약점</span><p>무료 티어 제약(Render 슬립, Gemini 하루 500건·임베딩 1,000건), 서울·대전 2개 도시 한정, 정식 로그인 없음(본인 확인 열쇠만 적용).</p></div>
       <div class="card"><span class="s-h s-o">O · 기회 <span class="assume">가정</span></span><p>범용 AI 환각 피로감에 따른 '출처 있는 도메인 RAG' 수요, 비수도권 중소 행사·지자체 축제 홍보 수요.</p></div>
       <div class="card"><span class="s-h s-t">T · 위협</span><p>대형 예매처·포털의 자체 AI 검색 도입, 공공 API 호출 제한·스펙 변경, 무료 LLM 한도 정책 축소.</p></div>
     </div>
@@ -845,7 +845,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <table>
         <thead><tr><th>남은 한계 (<code>docs/ai/NFR.md</code> 7절)</th><th>현재 영향</th><th>운영 전환 시 보완안</th></tr></thead>
         <tbody>
-          <tr><td><b>본인 인증 없음</b></td><td><code>user_id</code>만으로 수정·탈퇴·<code>/ai/feedback</code> 덮어쓰기 가능, <code>GET /users</code> 공개</td><td>합류 시 임의 세션 토큰 발급 및 수정·탈퇴·평가 권한 검증, 개인 목록 비공개</td></tr>
+          <tr><td><b>정식 로그인 없음</b></td><td><b>본인 확인 열쇠</b>로 이름 도용은 차단(PR #47). 예전 가입자는 예외, AI 평가 덮어쓰기·이용자 목록 공개는 남음</td><td>정식 로그인, 예전 가입자도 열쇠 적용, 평가 권한 확인, 이용자 목록 비공개</td></tr>
           <tr><td><b>메모리 캐시 휘발</b></td><td>서버 재배포·15분 슬립 시 LRU 캐시(256개) 초기화</td><td>Redis/DB 영속 캐시 도입 + 배포 직후 시연·인기 질의 자동 워밍업</td></tr>
           <tr><td><b>무료 티어 슬립·첫 화면 2초</b></td><td>깨우기 작업을 10분마다로 걸었지만 GitHub가 하루 1~3번만 실행 → 첫 접속 40초대(46.7초·42.7초 실측), 목록 2.17초</td><td>상시 유료 인스턴스 전환 + <code>/activities</code> 60초 캐시 및 응답 필드 경량화</td></tr>
           <tr><td><b>IP 기반 한도의 스푸핑 여지</b></td><td><code>X-Forwarded-For</code> 변조 가능(전체 30/분·하루 예산이 방어)</td><td>신뢰 프록시 홉 제한 + 로그인 토큰 기준 레이트 리밋 병행</td></tr>
@@ -989,7 +989,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <h3>이번 학기에 남긴 것</h3>
         <ul>
           <li>서울·대전 2개 도시 범위, 무료 클라우드 슬립·일일 한도 제약.</li>
-          <li>로그인·본인 인증 미구현, 메모리 캐시 휘발.</li>
+          <li>정식 로그인 미구현(본인 확인 열쇠까지 적용), 메모리 캐시 휘발.</li>
           <li>5주차에 구상했던 <b>에이전트</b>와 <b>키워드+벡터 하이브리드 검색</b>은 이번 범위에서 미구현.</li>
         </ul>
       </div>
@@ -1000,7 +1000,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <ul>
           <li><b>하이브리드 검색 (향후)</b>: BM25 키워드 + pgvector 결합으로 희귀 키워드(q09)·비교 질의 누락(q20) 개선.</li>
           <li><b>에이전트 (향후)</b>: 기상청 날씨 연동 AI 답변(물어볼래?), MCP 기반 수집 이상 점검 에이전트.</li>
-          <li><b>운영 전환 (향후)</b>: 경량 인증 토큰, 영속 캐시(DB/Redis), 전국 시·군·구 및 텍스트 분석 군집 추천 연동.</li>
+          <li><b>운영 전환 (향후)</b>: 정식 로그인, 영속 캐시(DB/Redis), 전국 시·군·구 및 텍스트 분석 군집 추천 연동.</li>
         </ul>
       </div>
     </div>
