@@ -58,15 +58,10 @@
 1. Import GitHub 저장소
 2. Root Directory: `frontend`
 3. Framework: Other (빌드 명령 없음)
-4. `frontend/config.js`의 `API_BASE_URL`을 Render URL로 수정 후 커밋·배포
+4. Render 주소가 바뀌면 `frontend/vercel.json`의 `/api` 줄과 `frontend/config.js`의 `API_BASE_URL`을 함께 고친 뒤 커밋·배포
 
-```js
-window.APP_CONFIG = {
-  API_BASE_URL: "https://<service>.onrender.com",
-};
-```
-
-5. 배포 URL 확인 후 Render `CORS_ORIGINS`에 그 URL을 넣는다 (순서: Vercel 먼저 올려 URL 확보 → Render CORS 수정 → 재배포).
+   Vercel에서는 화면이 같은 주소의 `/api/...`로 요청하고 Vercel이 Render로 넘긴다. 그래서 `*.vercel.app` 주소로 열 때는 Render `CORS_ORIGINS`에 넣지 않아도 된다.
+5. `*.vercel.app`이 아닌 주소(직접 산 도메인 등)로 열 때만 Render `CORS_ORIGINS`에 그 주소를 넣는다.
 
 ---
 
