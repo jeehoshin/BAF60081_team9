@@ -684,7 +684,18 @@ body.has-tray .foot { padding-bottom: 120px; }
 
 /* 모임 초안 목록: 내 후보 · 열린 모임 */
 .pick-mine { font-size: 12px; font-weight: 800; color: var(--red); }
-.pick-meet { font-size: 12px; font-weight: 800; color: var(--ok); background: var(--ok-soft); padding: 1px 8px; }
+.pick-new { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.pick a:hover .pick-new { color: var(--blue); }
+/* 이미 열린 모임: 행사 줄(새 모임 만들기)과 따로 눌리는 모임방 링크 */
+.pick > li { border-bottom: 1px solid var(--hair); }
+.pick > li > a { border-bottom: 0; }
+.open-rooms ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pick .open-rooms { padding: 0 4px 14px; }
+.panel .open-rooms { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.open-rooms li a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 44px; padding: 8px 12px; border: 0; background: var(--ok-soft); color: inherit; text-decoration: none; }
+.open-rooms li a:hover { outline: 2px solid var(--ok); background: var(--ok-soft); }
+.open-rooms li b { font-size: 14px; font-weight: 800; }
+.open-go { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--ok); white-space: nowrap; }
 /* 자세히 보기 아래 버튼: ♡가 늘어도 주 버튼이 찌그러지지 않게 */
 .drawer-actions .btn { white-space: nowrap; }
 @media (max-width: 560px) { .drawer-actions { gap: 6px; } .drawer-actions .btn-ghost { padding: 0 10px; flex: none; } .drawer-actions .btn { padding: 0 10px; flex: 1 1 0; min-width: 0; font-size: 15px; } }

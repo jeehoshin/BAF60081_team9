@@ -5,7 +5,7 @@ import { useRequestSteps } from "../useRequestSteps";
 import { draftMeetup, toLocalInput, wait, type MeetupDraft, type Tone } from "../ai";
 import { applyConditions, fmtCost, fmtPeriod } from "../filters";
 import { ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
-import { SaveError, createMeetup, createUser, getMe, rememberRoom, roomUrl, saveMe, useMeetups, type CreatedMeetup, type Me } from "../meetups";
+import { SaveError, createMeetup, createUser, fmtMeetAt, getMe, rememberRoom, roomUrl, saveMe, useMeetups, type CreatedMeetup, type Me } from "../meetups";
 import { useShortlist } from "../shortlist";
 
 const STEPS = ["행사 정보 읽기", "모임 초안 쓰기"];
@@ -219,6 +219,7 @@ export default function Draft({
               다른 행사 고르기
             </a>
           </div>
+          <OpenRooms id={activity.activity_id} title="이미 열린 모임에 들어가기" />
         </aside>
 
         <div className="panel">
@@ -430,10 +431,28 @@ export default function Draft({
   );
 }
 
-// 목록 한 줄 끝: 이 행사에 열린 모임 수
-function PickMeet({ id }: { id: number }) {
+// 이 행사에 이미 열린 모임들. 하나씩 눌러 모임방으로 들어간다 (행사 줄 자체는 새 모임 만들기)
+function OpenRooms({ id, title }: { id: number; title?: string }) {
   const ms = useMeetups(id);
-  return ms.length ? <span className="pick-meet">모임 {ms.length}개 열림</span> : null;
+  if (!ms.length) return null;
+  return (
+    <div className="open-rooms">
+      {title && <p className="small muted">{title}</p>}
+      <ul>
+        {ms.map((m) => (
+          <li key={m.meetup_id}>
+            <a href={`#room-${m.meetup_id}`} aria-label={`${m.name} 모임방 열기`}>
+              <b>{m.name}</b>
+              <span className="muted small">
+                {fmtMeetAt(m.meet_at)} · {m.participant_count}/{m.capacity}명
+              </span>
+              <span className="open-go">{m.participant_count >= m.capacity ? "마감 · 구경하기 →" : "모임방 들어가기 →"}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function Picker({ items }: { items: Activity[] }) {
@@ -456,7 +475,7 @@ function Picker({ items }: { items: Activity[] }) {
           <h1>
             어떤 행사로 <em>모일까요?</em>
           </h1>
-          <p className="lead">검색 결과에서 "모임 만들기"를 눌러도 되고, 여기서 골라도 돼요.</p>
+          <p className="lead">검색 결과에서 "모임 만들기"를 눌러도 되고, 여기서 골라도 돼요. 이미 열린 모임이 있으면 행사 아래에서 바로 들어갈 수 있어요.</p>
           <div className="searchbar">
             <input value={text} onChange={(e) => setText(e.target.value)} placeholder="행사 이름이나 지역으로 찾기" aria-label="행사 찾기" />
           </div>
@@ -481,8 +500,9 @@ function Picker({ items }: { items: Activity[] }) {
                   {a.region} · {fmtPeriod(a)}
                 </span>
                 {picks.includes(a.activity_id) && <span className="pick-mine">♥ 내 후보</span>}
-                <PickMeet id={a.activity_id} />
+                <span className="pick-new">새 모임 만들기 →</span>
               </a>
+              <OpenRooms id={a.activity_id} />
             </li>
           ))}
         </ul>
