@@ -32,10 +32,9 @@ export async function loadMeetups(): Promise<MeetupIndex> {
     if (!res.ok) return index;
     const list = (await res.json()) as Meetup[];
     if (!Array.isArray(list)) return index;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
     for (const m of list) {
-      if (m.meet_at && new Date(m.meet_at) < today) continue;
+      // 모임방과 같은 기준으로 끝난 모임을 뺀다 (예전에는 오늘 끝난 모임도 자정까지 '열림'으로 셌다)
+      if (isEnded(m.meet_at)) continue;
       index.set(m.activity_id, [...(index.get(m.activity_id) ?? []), m]);
     }
     return index;
