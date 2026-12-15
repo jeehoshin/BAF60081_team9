@@ -227,7 +227,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
             submit(q);
           }}
         >
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="어떤 행사를 찾으세요? 예: 이번 주말 서울 무료 축제" aria-label="찾고 싶은 활동" maxLength={120} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="어떤 행사를 찾으세요? 예: 이번 주말 서울 축제" aria-label="찾고 싶은 활동" maxLength={120} />
           {q && phase !== "loading" && (
             <button type="button" className="clear-btn" onClick={() => setQ("")} aria-label="입력 지우기">
               ✕
