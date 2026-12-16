@@ -95,7 +95,8 @@ export default function Draft({
   useEffect(() => {
     if (activity) generate(tone);
     return () => { run.current++; };
-  }, [activityId]);
+    // 새로고침 직후에는 행사 목록이 늦게 와서 activity가 비어 있다. 목록이 도착하면 그때 초안을 만든다.
+  }, [activityId, activity !== null]);
 
   if (!activity) return <Picker items={items} />;
 
