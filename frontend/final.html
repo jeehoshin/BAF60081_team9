@@ -883,6 +883,34 @@ ol.cl-tl li::before{content:"";position:absolute;top:-15px;left:0;width:8px;heig
 .cl3{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:30px}
 .cl3 .lk{font-size:11px;color:#9A9A9A;font-weight:700;white-space:nowrap}
 .slide .pts li{word-break:keep-all}
+
+/* SWOT 전략 두 단 · 글씨 키움 */
+.swt li{font-size:16.5px!important;line-height:1.55!important}
+.swt h4,.swt .sh{font-size:16.5px!important}
+.stg2{display:grid;grid-template-columns:1fr 1fr;gap:34px;border-top:2px solid #0B0B0B;padding-top:10px;margin-top:14px}
+.st2h{font-size:13px;font-weight:900;color:#646464;margin:0 0 6px}
+ul.st2{list-style:none;margin:0;padding:0}
+ul.st2 li{display:grid;grid-template-columns:38px 1fr;gap:6px;font-size:15px;line-height:1.5;padding:6px 0;border-bottom:1px solid #E2E2E2;word-break:keep-all}
+ul.st2 .tg{color:#0B1BD1;font-weight:900}
+/* 시나리오 좌우 두 단 */
+.sc2{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:6px}
+.sc2h{font-size:14px;font-weight:900;color:#0B1BD1;border-bottom:2px solid #0B1BD1;padding-bottom:5px;margin:0 0 4px}
+.sc2h.alt{color:#D8231B;border-color:#D8231B}
+.sc2h small{font-weight:600;color:#9A9A9A;font-size:11.5px;margin-left:8px}
+ol.scl{list-style:none;margin:0;padding:0}
+ol.scl li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #E2E2E2;word-break:keep-all}
+ol.scl b.n{font-size:16px;font-weight:900}
+ol.scl .sit{margin:0;font-size:13.5px;color:#646464;line-height:1.45}
+ol.scl .sit b{color:#0B0B0B}
+ol.scl .act{margin:2px 0 0;font-size:15px;color:#0B0B0B;line-height:1.45}
+ol.scl .gm{font-size:11.5px;color:#9A9A9A;font-weight:700;margin-left:8px;white-space:nowrap}
+
+.swt li{font-size:17.5px!important}
+ul.st2 li{font-size:16px;padding:8px 0}
+ol.scl li{padding:10px 0}
+ol.scl .sit{font-size:14.5px}
+ol.scl .act{font-size:16.5px}
+ol.scl b.n{font-size:17px}
 </style>
 </head>
 <body>
@@ -1035,18 +1063,7 @@ ol.cl-tl li::before{content:"";position:absolute;top:-15px;left:0;width:8px;heig
         <li>예매처와 포털이 자체 AI 검색을 붙이고 있음</li>
         <li>공공 API 기관이 정책을 바꾸거나 호출을 제한할 수 있음</li></ol></div>
     </div>
-    <table class="stg">
-      <colgroup><col style="width:56px"><col><col style="width:84px"></colgroup>
-      <thead><tr><th>전략</th><th>외부 × 내부 → 구현</th><th>이어지는 곳</th></tr></thead>
-      <tbody>
-        <tr><th>SO</th><td>찾느라 시간을 쓰는 사람에게(O1) 모은 데이터로(S1) 한 문장 검색 <b>찾아볼래?</b> 제공</td><td>02</td></tr>
-        <tr><th>SO</th><td>AI 답을 믿기 어려워하는 사람에게(O2) 출처를 확인하는 AI로(S2) 근거 있는 답 <b>물어볼래?</b> 제공</td><td>02</td></tr>
-        <tr><th>SO</th><td>혼자 가기를 망설이는 사람에게(O3) 찾기부터 모임까지 한 흐름으로(S3) <b>모여볼래?</b> · <b>얘기해볼래?</b> 제공</td><td>02</td></tr>
-        <tr><th>ST</th><td>대체재가 많아도(T1) 출처를 확인하는 AI로(S2) "근거 있는 답"이라는 차별점을 만듦</td><td>02 · 05</td></tr>
-        <tr><th>WO</th><td>사용자 반응 정보가 없는 약점을(W2) 모임 참여자의 후기를 모아 보완 <span class="assume">계획</span></td><td>07</td></tr>
-        <tr><th>WT</th><td>두 도시 한정(W1)과 기관 정책 변화(T3)에 대비해 전국 공공 API로 지역을 단계적으로 넓힘</td><td>07</td></tr>
-      </tbody>
-    </table>
+    <div class="stg2"><div><p class="st2h">기회를 강점으로 잡는 전략</p><ul class="st2"><li><b class="tg">SO</b><span>찾느라 시간을 쓰는 사람에게(O1) 모은 데이터로(S1) 한 문장 검색 <b>찾아볼래?</b> 제공</span></li><li><b class="tg">SO</b><span>AI 답을 믿기 어려워하는 사람에게(O2) 출처를 확인하는 AI로(S2) 근거 있는 답 <b>물어볼래?</b> 제공</span></li><li><b class="tg">SO</b><span>혼자 가기를 망설이는 사람에게(O3) 찾기부터 모임까지 한 흐름으로(S3) <b>모여볼래?</b> · <b>얘기해볼래?</b> 제공</span></li></ul></div><div><p class="st2h">위협과 약점에 대응하는 전략</p><ul class="st2"><li><b class="tg">ST</b><span>대체재가 많아도(T1) 출처를 확인하는 AI로(S2) "근거 있는 답"이라는 차별점을 만듦</span></li><li><b class="tg">WO</b><span>사용자 반응 정보가 없는 약점을(W2) 모임 참여자의 후기를 모아 보완 <span class="assume">계획</span></span></li><li><b class="tg">WT</b><span>두 도시 한정(W1)과 기관 정책 변화(T3)에 대비해 전국 공공 API로 지역을 단계적으로 넓힘</span></li></ul></div></div>
   </div>
 </section>
 
@@ -1351,25 +1368,7 @@ ol.cl-tl li::before{content:"";position:absolute;top:-15px;left:0;width:8px;heig
       <span class="time">권장 7:50 – 10:10 (2분 20초)</span>
     </div>
     <p class="pv-lead">AI가 느리거나 틀려도, 이용자가 막히지 않고 다음 행동으로 넘어가게 설계했습니다.</p>
-    <table class="pv sc">
-      <colgroup><col style="width:13%"><col style="width:34%"><col style="width:36%"><col style="width:17%"></colgroup>
-      <thead><tr><th>흐름</th><th>서연의 상황</th><th>화면이 하는 일</th><th>풀리는 고민</th></tr></thead>
-      <tbody>
-        <tr class="grp"><td colspan="4">기본 흐름 (Basic flow)</td></tr>
-        <tr><td><b>①</b></td><td>"이번 주말 종로 3만 원 이하 연극"을 입력함</td><td>찾아볼래?가 조건 칩과 행사 목록을 보여 줌</td><td>① 찾기</td></tr>
-        <tr><td><b>②</b></td><td>고른 공연의 가격·기간·장소를 물음</td><td>물어볼래?가 각주 달린 답을 줌</td><td>② 알기</td></tr>
-        <tr><td><b>③</b></td><td>각주 번호를 눌러 원문을 확인함</td><td>근거 원문의 해당 구절을 강조해 보여 줌</td><td>③ 믿기</td></tr>
-        <tr><td><b>④</b></td><td>말투를 골라 모임 초안을 받음</td><td>모여볼래?가 친근·짧게·정중 중 고른 말투로 초안을 씀</td><td>④ 같이 가기</td></tr>
-        <tr><td><b>⑤</b></td><td>초안을 직접 고친 뒤 저장함</td><td>모임이 저장되고, 행사 카드에 모임 수가 바로 반영됨</td><td>④ 같이 가기</td></tr>
-        <tr><td><b>⑥</b></td><td>모임에 참여한 사람들과 이야기함</td><td>얘기해볼래?가 모임방과 모임톡을 열어 줌 (QR로도 합류)</td><td>④ 같이 가기</td></tr>
-        <tr class="grp"><td colspan="4">예외 흐름 (Alternative flow)</td></tr>
-        <tr><td><b>A</b> 기다림</td><td>결과를 기다림</td><td>목록이 뜨기 전에 회색 자리표시를 먼저 보여 줌</td><td></td></tr>
-        <tr><td><b>B</b> AI 실패</td><td>AI가 응답하지 않거나 시간을 넘김</td><td>기본 검색 결과로 바꿔 보여 주고, AI 없이 조건을 직접 고르는 길을 열어 둠</td><td></td></tr>
-        <tr><td><b>C</b> 결과 0건</td><td>조건이 너무 많아 결과가 없음</td><td>조건을 하나씩 뺐을 때의 실제 건수를 버튼으로 보여 줌</td><td></td></tr>
-        <tr><td><b>D</b> 한도 초과</td><td>AI 사용 한도에 걸림</td><td>원인과 정상화 시점(오후 5시 · 1분 뒤)을 알리고 기본 검색으로 바꿈</td><td></td></tr>
-        <tr><td><b>E</b> 자료에 없는 질문</td><td>주차·날씨처럼 자료에 없는 것을 물음</td><td>지어내지 않고 정해진 문장으로 거절함</td><td>③ 믿기</td></tr>
-      </tbody>
-    </table>
+    <div class="sc2"><div><p class="sc2h">기본 흐름 (Basic flow)<small>회색: 서연의 상황 · 검정: 화면이 하는 일</small></p><ol class="scl"><li><b class="n">①</b><div><p class="sit">"이번 주말 종로 3만 원 이하 연극"을 입력함</p><p class="act">찾아볼래?가 조건 칩과 행사 목록을 보여 줌<small class="gm">① 찾기</small></p></div></li><li><b class="n">②</b><div><p class="sit">고른 공연의 가격·기간·장소를 물음</p><p class="act">물어볼래?가 각주 달린 답을 줌<small class="gm">② 알기</small></p></div></li><li><b class="n">③</b><div><p class="sit">각주 번호를 눌러 원문을 확인함</p><p class="act">근거 원문의 해당 구절을 강조해 보여 줌<small class="gm">③ 믿기</small></p></div></li><li><b class="n">④</b><div><p class="sit">말투를 골라 모임 초안을 받음</p><p class="act">모여볼래?가 친근·짧게·정중 중 고른 말투로 초안을 씀<small class="gm">④ 같이 가기</small></p></div></li><li><b class="n">⑤</b><div><p class="sit">초안을 직접 고친 뒤 저장함</p><p class="act">모임이 저장되고, 행사 카드에 모임 수가 바로 반영됨<small class="gm">④ 같이 가기</small></p></div></li><li><b class="n">⑥</b><div><p class="sit">모임에 참여한 사람들과 이야기함</p><p class="act">얘기해볼래?가 모임방과 모임톡을 열어 줌<small class="gm">④ 같이 가기</small></p></div></li></ol></div><div><p class="sc2h alt">예외 흐름 (Alternative flow)<small>잘 안될 때도 막히지 않게</small></p><ol class="scl"><li><b class="n">A</b><div><p class="sit"><b>기다림</b> · 결과를 기다림</p><p class="act">목록이 뜨기 전에 회색 자리표시를 먼저 보여 줌</p></div></li><li><b class="n">B</b><div><p class="sit"><b>AI 실패</b> · AI가 응답하지 않거나 시간을 넘김</p><p class="act">기본 검색 결과로 바꿔 보여 주고, AI 없이 조건을 직접 고르는 길을 열어 둠</p></div></li><li><b class="n">C</b><div><p class="sit"><b>결과 0건</b> · 조건이 너무 많아 결과가 없음</p><p class="act">조건을 하나씩 뺐을 때의 실제 건수를 버튼으로 보여 줌</p></div></li><li><b class="n">D</b><div><p class="sit"><b>한도 초과</b> · AI 사용 한도에 걸림</p><p class="act">원인과 정상화 시점(오후 5시 · 1분 뒤)을 알리고 기본 검색으로 바꿈</p></div></li><li><b class="n">E</b><div><p class="sit"><b>자료에 없는 질문</b> · 주차·날씨처럼 자료에 없는 것을 물음</p><p class="act">지어내지 않고 정해진 문장으로 거절함</p></div></li></ol></div></div>
     <p class="pv-foot">시연(06)도 기본 흐름 ①~⑥ 순서를 따릅니다.</p>
   </div>
 
